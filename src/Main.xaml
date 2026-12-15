@@ -1,0 +1,166 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="CatchMyFlow" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize" Width="536" SizeToContent="Height"
+ Background="#131519" Foreground="#F6F7F9" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="RadioButton">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+    <Border Name="Tab" CornerRadius="7" Background="Transparent" Margin="2" Padding="12,6">
+     <ContentPresenter Name="Title" TextElement.Foreground="#C1C6D1" TextElement.FontFamily="Segoe UI Semibold" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#303540"/></Trigger>
+     <Trigger Property="IsChecked" Value="True">
+      <Setter TargetName="Tab" Property="Background" Value="#414754"/>
+      <Setter TargetName="Title" Property="TextElement.Foreground" Value="White"/>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#23262E"/><Setter Property="BorderBrush" Value="#363A45"/>
+   <Setter Property="Foreground" Value="#EBEDF3"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Height" Value="44"/><Setter Property="Padding" Value="13,0"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border Name="Shell" Background="{TemplateBinding Background}" CornerRadius="9" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+      <Grid><Border Name="Over" CornerRadius="8"/>
+       <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"/>
+      </Grid>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Over" Property="Background" Value="#14FFFFFF"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Over" Property="Background" Value="#24000000"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="White"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Shell" Property="Opacity" Value=".53"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Chrome" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Height" Value="32"/><Setter Property="Width" Value="35"/><Setter Property="Padding" Value="0"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+  </Style>
+  <Style x:Key="Label" TargetType="TextBlock">
+   <Setter Property="FontFamily" Value="Segoe UI Semibold"/><Setter Property="FontSize" Value="14"/>
+   <Setter Property="Margin" Value="0,0,0,9"/>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="#F0F1F4"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+    <Border Name="Item" Padding="10,9" CornerRadius="5" Background="Transparent"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#393137"/></Trigger>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#393D48"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="ItemTemplate"><Setter.Value><DataTemplate>
+     <Grid ToolTip="{Binding Title}"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Image Width="18" Height="18" Source="{Binding Icon}" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <TextBlock Text="{Binding Title}" Foreground="#F3F4F7" TextTrimming="CharacterEllipsis" Grid.Column="1"/>
+     </Grid>
+   </DataTemplate></Setter.Value></Setter>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+    <Grid>
+     <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+       <Border Name="Shell" Background="#20232A" BorderBrush="#393D48" BorderThickness="1" CornerRadius="9">
+        <Path Data="M0,0 L5,5 10,0" Stroke="#D5D8E1" StrokeThickness="1.6" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"/>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="Background" Value="#292C34"/></Trigger>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#FF655F"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <TextBlock x:Name="Hint" Text="Choisir une fenêtre…" Margin="14,0" IsHitTestVisible="False" VerticalAlignment="Center" Foreground="#B4B9C6" Visibility="Collapsed"/>
+     <ContentPresenter Margin="14,0,40,0" IsHitTestVisible="False" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+     <Popup Name="PART_Popup" Placement="Bottom" VerticalOffset="5" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+      <Border Width="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="310" Padding="5" Background="#20232A" BorderBrush="#414551" BorderThickness="1" CornerRadius="9">
+       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+      </Border>
+     </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="SelectedIndex" Value="-1"><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <StackPanel>
+  <Grid Name="Header" Background="Transparent" Height="75">
+   <StackPanel Orientation="Horizontal" Margin="28,0,0,0" VerticalAlignment="Center">
+    <Border Background="#FF625C" CornerRadius="10" Height="34" Width="34">
+     <Path Stroke="#1A1316" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+       Data="M1,10 L5,10 8,3 12,17 15,10 19,10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <TextBlock FontFamily="Segoe UI Semibold" FontSize="21" VerticalAlignment="Center" Margin="11,0,0,2">CatchMyFlow</TextBlock>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,17,0">
+    <Button Name="Minimize" Style="{StaticResource Chrome}" ToolTip="Réduire" AutomationProperties.Name="Réduire"><Path Stroke="#C5C9D2" StrokeThickness="1.4" Data="M0,5 H12"/></Button>
+    <Button Name="Exit" Style="{StaticResource Chrome}" ToolTip="Fermer" AutomationProperties.Name="Fermer"><Path Stroke="#C5C9D2" StrokeThickness="1.5" Data="M0,0 L11,11 M11,0 L0,11"/></Button>
+   </StackPanel>
+  </Grid>
+  <Border Height="1" Background="#292C34"/>
+  <StackPanel Margin="28,23,28,23">
+   <TextBlock Style="{StaticResource Label}">Fenêtre à capturer</TextBlock>
+   <DockPanel>
+    <Button Name="Refresh" DockPanel.Dock="Right" Width="44" Margin="9,0,0,0" Padding="0" ToolTip="Actualiser la liste" AutomationProperties.Name="Actualiser la liste">
+     <Path Data="M16,8 A7,7 0 1 0 15.5,13 M11,8 H16 V3" Stroke="#E4E6EB" StrokeLineJoin="Round" StrokeThickness="1.6"/>
+    </Button>
+    <ComboBox Name="Windows" Height="44" AutomationProperties.Name="Fenêtre à capturer" TextSearch.TextPath="Title"/>
+   </DockPanel>
+   <DockPanel Margin="2,12,1,17">
+    <Path Data="M1,6 H4 L9,2 V16 L4,12 H1 Z M12,6 Q15,9 12,12 M15,3 Q21,9 15,15" Stroke="#A7ADBB" StrokeThickness="1.45" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
+    <StackPanel Name="Level" Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+    <TextBlock Name="Sound" Text="Son de l’application" Foreground="#AEB5C2" FontSize="13" ToolTip="Le micro est coupé. Plusieurs onglets du même navigateur peuvent être audibles."/>
+   </DockPanel>
+   <DockPanel Margin="0,0,0,20">
+    <Border Background="#20232A" CornerRadius="9" DockPanel.Dock="Right" Padding="1">
+     <UniformGrid Name="Rates" Rows="1">
+      <RadioButton Name="Auto" Content="Auto" IsChecked="True" ToolTip="Estimation sur la première seconde. En cas de doute, 60 i/s."/>
+      <RadioButton Name="Rate30" Content="30"/>
+      <RadioButton Name="Rate60" Content="60" ToolTip="Conseillé pour une partie à 60 images par seconde."/>
+      <RadioButton Name="Rate120" Content="120" ToolTip="Nécessite une source rapide et un encodeur suffisamment puissant."/>
+     </UniformGrid>
+    </Border>
+    <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0">Images par seconde</TextBlock>
+   </DockPanel>
+   <TextBlock Style="{StaticResource Label}">Enregistrer dans</TextBlock>
+   <DockPanel>
+    <Button Name="Browse" DockPanel.Dock="Right" Content="Parcourir…" Margin="9,0,0,0" FontFamily="Segoe UI Semibold"/>
+    <Button Name="Folder" Background="#20232A" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Ouvrir le dossier">
+     <DockPanel>
+      <Path Stroke="#BEC4D1" StrokeThickness="1.5" StrokeLineJoin="Round" Data="M1,3 H7 L10,6 H19 V17 H1 Z M1,8 H19" VerticalAlignment="Center" Margin="0,0,11,0"/>
+      <TextBlock Name="Directory" Foreground="#DADEE7" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="13"/>
+     </DockPanel>
+    </Button>
+   </DockPanel>
+   <Grid Margin="0,26,0,13">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Ellipse Name="Light" Fill="#828A9C" Width="8" Height="8" Margin="1,1,9,0"/>
+     <TextBlock Name="Time" Text="00:00:00" FontFamily="Consolas" FontSize="21" VerticalAlignment="Center"/>
+    </StackPanel>
+    <TextBlock Name="Format" Text="Résolution native   ·   MKV" FontSize="13" Foreground="#B2B8C6" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+   </Grid>
+   <DockPanel>
+   <Button Name="Pause" Visibility="Collapsed" Height="55" Margin="0,0,10,0" Width="232">
+    <StackPanel Orientation="Horizontal">
+     <Path Name="PauseIcon" Fill="#F6F7F9" Data="M0,0 H5 V15 H0 Z M9,0 H14 V15 H9 Z" VerticalAlignment="Center" Margin="0,0,10,0"/>
+     <TextBlock Name="PauseText" Text="PAUSE" FontWeight="Bold" FontSize="16"/>
+    </StackPanel>
+   </Button>
+   <Button Name="Action" Background="#FF625C" BorderBrush="#FF625C" Foreground="#200E10" Height="55" AutomationProperties.Name="RECORD">
+    <StackPanel Orientation="Horizontal">
+     <Border Name="Symbol" Width="15" Height="15" CornerRadius="9" Background="#200E10" Margin="0,1,10,0"/>
+     <TextBlock Name="Caption" Text="RECORD" FontFamily="Segoe UI" FontWeight="Bold" FontSize="17"/>
+    </StackPanel>
+   </Button>
+   </DockPanel>
+   <TextBlock Name="Shortcut" Visibility="Collapsed" Margin="0,10,0,0" FontSize="12" Foreground="#B2B8C6" HorizontalAlignment="Center" Text="Ctrl + Alt + P   ·   Pause et reprise en jeu"/>
+   <Button Name="Saved" Visibility="Collapsed" Margin="0,13,0,0" Height="36" Background="#1E302B" BorderBrush="#28453D" Foreground="#8AE3BB" FontSize="13" ToolTip="Afficher le fichier dans l’Explorateur"/>
+  </StackPanel>
+ </StackPanel>
+</Window>
