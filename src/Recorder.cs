@@ -22,7 +22,7 @@ internal static class Recorder {
             string p=dir.Trim(' ','"');
             if(p.Length>2 && Path.IsPathRooted(p) && File.Exists(Path.Combine(p,"ffmpeg.exe"))) return Path.Combine(p,"ffmpeg.exe");
         }
-        throw new FileNotFoundException("Place ffmpeg.exe dans le dossier de CatchMyFlow.");
+        throw new FileNotFoundException("Place ffmpeg.exe next to CatchMyFlow.exe or add its folder to PATH.");
     }
     static ProcessStartInfo Command(string ff,string args) {
         return new ProcessStartInfo(ff,"-hide_banner -loglevel error -nostdin "+args) {
@@ -68,13 +68,13 @@ internal static class Recorder {
                         GC.KeepAlive(stop); GC.KeepAlive(pause); GC.KeepAlive(pipe);
                     } finally { registration.Unregister(null); }
                 }
-                if(!p.WaitForExit(20000)) throw new Exception("FFmpeg ne répond plus.");
+                if(!p.WaitForExit(20000)) throw new Exception("FFmpeg stopped responding.");
                 p.WaitForExit();
                 if(result==1) return 1;
                 if(result<0 && !message.ToString().Contains("FFmpeg")) throw new Exception(message.ToString());
                 if(p.ExitCode!=0 || result<0 || !File.Exists(output) || new FileInfo(output).Length==0) {
                     if(gpu) nvenc=false;
-                    throw new Exception("FFmpeg n’a pas pu terminer la vidéo.\n"+log.ToString().Trim());
+                    throw new Exception("FFmpeg could not finish saving the recording.\n"+log.ToString().Trim());
                 }
                 return result;
             } finally { if(!p.HasExited) p.Kill(); }

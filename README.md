@@ -1,37 +1,67 @@
-# CatchMyFlow
+# CatchMyFlow™
 
-Enregistrement local d’une fenêtre sous Windows 11 x64. Le MKV contient l’image en H.264 et une piste AAC stéréo à 48 kHz. Aucune connexion réseau nécessaire.
+**Record a single window and its audio on Windows 11.** Pause during a loading screen, resume when the game starts and save the whole session as one MKV. Your microphone stays out of the recording.
 
-## Utilisation
+**v1.0.0** · Windows 11 x64 · [MIT License](LICENSE) · By [kreksaw](https://github.com/kreksaw)
 
-1. Si tu utilises le ZIP, extrais-le d’abord. Garde CatchMyFlow.exe et FlowCapture.dll ensemble.
-2. Ouvre la vidéo, puis lance CatchMyFlow.exe. Dans le projet local, il se trouve dans le dossier bin.
-3. Choisis la fenêtre. La flèche circulaire actualise la liste.
-4. Clique sur **Parcourir…** pour choisir le dossier de sortie. Le chemin est mémorisé dans %LOCALAPPDATA%\CatchMyFlow\folder.txt. Par défaut, les captures vont dans le sous-dossier CatchMyFlow de tes Vidéos.
-5. Pour une partie à 60 images/s, sélectionne **60**. Si tu ne connais pas la cadence, laisse **Auto**.
-6. Clique sur **RECORD** et attends que la minuterie démarre. Les barres indiquent le niveau sonore.
-7. Utilise **PAUSE** puis **REPRENDRE** autant de fois que nécessaire. Si le raccourci **Ctrl + Alt + P** s’affiche, il fonctionne aussi depuis le jeu. CatchMyFlow réserve ce raccourci uniquement pendant la capture, s’il est disponible.
-8. Clique sur **STOP** puis sur **Afficher le fichier**. Tu peux arrêter directement pendant une pause. Un seul MKV contient les passages conservés, sans trou dans le son ou l’image.
+![CatchMyFlow recording a test window with an audio meter, frame rate selector and pause and stop controls](docs/recording.png)
 
-Tu peux réduire CatchMyFlow. Garde la fenêtre filmée ouverte et non minimisée. Sa fermeture ou sa réduction arrête la capture et finalise le MKV. Fermer CatchMyFlow pendant une capture déclenche aussi la finalisation.
+## Get started
 
-## Résolution et cadence
+1. **Get the app.** If you have the portable ZIP, extract it and keep `CatchMyFlow.exe`, `FlowCapture.dll` and `LICENSE` together. If you downloaded the source from GitHub, [build it first](#build-from-source).
+2. **Install [FFmpeg](https://ffmpeg.org/download.html).** Choose a Windows build with AAC and `libx264` support. Place `ffmpeg.exe` next to `CatchMyFlow.exe` or add its folder to your `PATH`. FFmpeg is a separate download.
+3. **Choose a window.** Open the game or app, launch `CatchMyFlow.exe` and select the window to record. Use the circular arrow to refresh the list.
+4. **Choose where to save.** Click **Browse…** or keep the default `CatchMyFlow` folder under Videos. Click the folder path to open it in File Explorer.
+5. **Choose a frame rate.** Leave **Auto** on if you are unsure. For a game running at 60 fps, select **60** before recording.
+6. Click **RECORD**. The timer shows recorded time and the meter shows the app’s audio level. Click **PAUSE** and **RESUME** as often as you like.
+7. Click **STOP**, even while paused. Choose **Show file** to locate the finished MKV.
 
-L’application utilise les dimensions en pixels de la zone intérieure de la fenêtre au démarrage, hors cadre et barre de titre Windows. Une dimension impaire est complétée par un pixel pour l’encodage H.264. La résolution interne du moteur de jeu peut être différente, par exemple si le jeu utilise le DLSS. Garde la taille de fenêtre stable pendant la capture. Pour les jeux, privilégie le mode fenêtré sans bordure.
+When **Ctrl + Alt + P** appears, you can pause and resume from inside the game. CatchMyFlow reserves the shortcut only while recording and only if it is available.
 
-- **Auto** observe les changements d’image pendant environ une seconde avant de démarrer. Cette seconde est exclue du fichier. Le logiciel estime une cadence standard puis la garde jusqu’au STOP. Une mesure incertaine donne 60 i/s. Un menu à 30 i/s peut entraîner une capture à 30 i/s pour toute la partie.
-- **30, 60 ou 120** fixe la cadence du MKV avant RECORD. Le choix manuel évite la phase de mesure. Le 120 i/s nécessite une source et un PC capables de suivre.
-- Le compteur « distinctes » estime combien d’images ont changé sur la dernière seconde enregistrée. Il compare un échantillon de pixels. Il peut afficher zéro sur un écran fixe. La cadence du MKV reste constante et les images manquantes sont répétées. Ce compteur ne mesure pas directement les FPS internes du jeu.
+## What gets recorded
 
-## Son et compatibilité
+| Setting | Behaviour |
+| --- | --- |
+| Video | H.264 at the initial size of the window’s client area, excluding the Windows frame and title bar. Odd dimensions are padded by one pixel. |
+| Audio | Stereo AAC at 48 kHz and 192 kb/s from the selected process and its children. Browser tabs may share audio processes. Mute other tabs if needed. |
+| Frame rate | **Auto** samples about one second of motion before recording. It chooses a fixed rate and defaults to 60 fps if uncertain. **30**, **60** and **120** skip sampling. |
+| Encoding | CatchMyFlow checks for NVIDIA NVENC on eligible windows and uses FFmpeg’s CPU encoder, `libx264`, when hardware encoding is unavailable. |
+| Storage | Recording runs locally without a network connection. The app remembers your output folder in `%LOCALAPPDATA%\CatchMyFlow\folder.txt`. |
 
-- Windows fournit le son du processus sélectionné et de ses processus enfants. Le micro et les autres applications sont exclus. Dans un navigateur, plusieurs fenêtres ou onglets peuvent partager les mêmes processus audio. Coupe le son des autres onglets si besoin.
-- Windows peut afficher un contour de capture. Si le service de capture Windows manque, le mode de secours utilise PrintWindow. Selon le jeu, ce mode peut fournir moins d’images, rester noir ou se figer. Les vidéos protégées peuvent également apparaître noires.
-- L’encodeur NVIDIA NVENC est détecté au démarrage de la première capture. FFmpeg utilise libx264 sur le processeur si NVENC est indisponible. En cas de surcharge, réduis les dimensions de la fenêtre.
-- FFmpeg est requis et reste séparé. L’application le cherche à côté de son exécutable, dans ffmpeg\bin, sous Program Files (x86) ou Program Files dans ffmpeg\bin, puis dans le PATH. Le PC de développement possède déjà FFmpeg.
+### Recording tips
 
-## Compilation et vérifications
+- **Keep the source window open and restored.** You can minimise CatchMyFlow itself. Closing or minimising the source ends the recording and saves the file. Closing CatchMyFlow also finalises the recording.
+- **For games, try borderless windowed mode.** Keep the window size stable. The captured size can differ from the game’s internal rendering resolution.
+- **If a menu runs at 30 fps**, Auto may choose 30 fps for the entire session. Pick a fixed rate before you start. Recording at 120 fps requires both a fast source and enough encoding capacity.
+- **The distinct frame count** estimates how many frames changed in the previous second by sampling pixels. It can reach zero on a still image. The output frame rate stays constant by repeating frames when necessary.
+- **If the picture freezes or stays black**, check whether the app allows capture. Windows may show a capture border. When Windows Graphics Capture is unavailable, the `PrintWindow` fallback can struggle with games. Protected video may appear black.
+- **If the encoder falls behind**, try a smaller window or a lower frame rate.
 
-Les sources sont à la racine du projet, ou dans Sources pour la version ZIP. Exécuter build.cmd depuis ce dossier. Prérequis de compilation : Visual Studio Build Tools avec MSVC x64, SDK Windows 10.0.26100 incluant C++/WinRT et .NET Framework 4.8. Les fichiers générés se trouvent dans bin.
+CatchMyFlow also looks for `ffmpeg.exe` in `ffmpeg\bin` under the application folder, Program Files (x86) and Program Files, before searching `PATH`.
 
-Pour vérifier l’interface et l’enregistrement, lancer tests\run.cmd après compilation. Les tests lancent FFplay sur une mire animée avec une tonalité très faible, enregistrent uniquement cette fenêtre puis contrôlent une source muette. Ils utilisent FFplay et FFprobe dans le dossier FFmpeg du PC de développement. Les sorties de test restent dans build.
+## Build from source
+
+Use Windows 11 x64 with Visual Studio Build Tools (MSVC x64 and C++20), the Windows SDK 10.0.26100 with C++/WinRT and .NET Framework 4.8. From the project root, run the following in Command Prompt.
+
+```bat
+build.cmd
+bin\CatchMyFlow.exe
+```
+
+The build copies the licence into `bin` and embeds it in the executable. Click **MIT License** in the app to read it offline.
+
+### Run the tests
+
+Close the app and run `tests\run.cmd` from the project root after building. The tests use an interactive Windows desktop and expect `ffmpeg.exe`, `ffplay.exe` and `ffprobe.exe` in `%ProgramFiles(x86)%\ffmpeg\bin`.
+
+The suite records a synthetic window with a quiet test tone, checks pause and resume, inspects the audio and video streams, tests a silent source and checks automatic frame rate selection at 30 and 60 fps. Test clips and screenshots stay in `build`.
+
+## Licence and trademarks
+
+Copyright © 2026 kreksaw. CatchMyFlow is open-source software under the [MIT License](LICENSE).
+
+You may use, modify, distribute and sell the software, including as part of a closed-source product. Keep the copyright and permission notices in all copies or substantial portions of the software. The software comes without warranty.
+
+CatchMyFlow™ is a trademark of kreksaw. The MIT License covers the software and documentation. It does not grant trademark rights or imply endorsement of third-party builds. Other trademarks belong to their respective owners.
+
+[FFmpeg](https://ffmpeg.org/legal.html) runs as a separate process and is distributed separately under its own licence. Check the terms of your specific FFmpeg build before redistributing it.

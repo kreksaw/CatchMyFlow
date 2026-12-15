@@ -48,7 +48,7 @@ struct Avi {
     void write(const void* ptr, DWORD count) {
         while(count) {
             DWORD n=0;
-            if(!WriteFile(pipe,ptr,count,&n,nullptr) || !n) fail(L"FFmpeg a fermé le flux vidéo.");
+            if(!WriteFile(pipe,ptr,count,&n,nullptr) || !n) fail(L"FFmpeg closed the video stream.");
             count-=n; ptr=static_cast<const BYTE*>(ptr)+n;
         }
     }
@@ -113,7 +113,7 @@ struct Audio {
         com_ptr<IActivateAudioInterfaceAsyncOperation> op;
         check_hresult(ActivateAudioInterfaceAsync(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK,
             __uuidof(IAudioClient),&var,cb.get(),op.put()));
-        if(WaitForSingleObject(cb->ready.get(),5000)!=WAIT_OBJECT_0) fail(L"Le service audio Windows ne répond pas.");
+        if(WaitForSingleObject(cb->ready.get(),5000)!=WAIT_OBJECT_0) fail(L"The Windows audio service is not responding.");
         check_hresult(cb->result);
         client=cb->object.as<IAudioClient>();
         WAVEFORMATEX fmt{WAVE_FORMAT_PCM,2,HZ,HZ*4,4,16,0};
@@ -220,22 +220,22 @@ struct PrintedWindow : Source {
         RECT r{};
         check_bool(GetClientRect(hwnd,&r));
         width=(r.right+1)&~1; height=(r.bottom+1)&~1;
-        if(width<2||height<2) fail(L"Restaure la fenêtre à enregistrer.");
+        if(width<2||height<2) fail(L"Restore the window you want to record.");
         pixels.resize(size_t(width)*height);
         BITMAPINFO bi{};
         bi.bmiHeader={sizeof(BITMAPINFOHEADER),width,-height,1,32,BI_RGB};
         dc=CreateCompatibleDC(nullptr);
-        if(!dc) fail(L"Création du contexte vidéo impossible.");
+        if(!dc) fail(L"Could not create the video device context.");
         bitmap=CreateDIBSection(dc,&bi,DIB_RGB_COLORS,&bits,nullptr,0);
-        if(!bitmap) { DeleteDC(dc); fail(L"Création de l’image impossible."); }
+        if(!bitmap) { DeleteDC(dc); fail(L"Could not create the capture bitmap."); }
         original=SelectObject(dc,bitmap);
     }
     ~PrintedWindow() override {
         SelectObject(dc,original); DeleteObject(bitmap); DeleteDC(dc);
     }
     bool grab() override {
-        if(IsHungAppWindow(hwnd)) fail(L"L’application sélectionnée ne répond plus.");
-        if(!PrintWindow(hwnd,dc,PW_RENDERFULLCONTENT|PW_CLIENTONLY)) fail(L"Cette fenêtre refuse la capture.");
+        if(IsHungAppWindow(hwnd)) fail(L"The selected app stopped responding.");
+        if(!PrintWindow(hwnd,dc,PW_RENDERFULLCONTENT|PW_CLIENTONLY)) fail(L"This window does not allow capture.");
         GdiFlush();
         memcpy(pixels.data(),bits,pixels.size()*4);
         return true;
@@ -253,7 +253,7 @@ struct Video : Source {
     winrt::Windows::Graphics::SizeInt32 size{};
     static constexpr auto format=DirectXPixelFormat::B8G8R8A8UIntNormalized;
     Video(HWND hwnd):target(hwnd) {
-        if(!GraphicsCaptureSession::IsSupported()) fail(L"La capture de fenêtre est indisponible sur ce PC.");
+        if(!GraphicsCaptureSession::IsSupported()) fail(L"Window capture is unavailable on this PC.");
         auto factory=get_activation_factory<GraphicsCaptureItem,IGraphicsCaptureItemInterop>();
         check_hresult(factory->CreateForWindow(hwnd,guid_of<GraphicsCaptureItem>(),put_abi(item)));
         check_hresult(D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,D3D11_CREATE_DEVICE_BGRA_SUPPORT,
@@ -262,7 +262,7 @@ struct Video : Source {
         check_hresult(CreateDirect3D11DeviceFromDXGIDevice(device.as<IDXGIDevice>().get(),obj.put()));
         bridge=obj.as<IDirect3DDevice>();
         size=item.Size();
-        if(size.Width<2||size.Height<2) fail(L"Restaure la fenêtre à enregistrer.");
+        if(size.Width<2||size.Height<2) fail(L"Restore the window you want to record.");
         pool=Direct3D11CaptureFramePool::CreateFreeThreaded(bridge,format,3,size);
         session=pool.CreateCaptureSession(item);
         session.IsCursorCaptureEnabled(false);
@@ -447,18 +447,18 @@ struct FramePump {
 };
 extern "C" __declspec(dllexport) int __stdcall Record(HWND hwnd,DWORD pid,HANDLE pipe,HANDLE stop,
         HANDLE paused,int requested,Progress progress,wchar_t* error,int capacity) {
-    const wchar_t* stage=L"Initialisation";
+    const wchar_t* stage=L"Initialising";
     try {
         PixelScope dpi;
         FrameClock clock;
-        if(requested!=0 && requested!=30 && requested!=60 && requested!=120) fail(L"Cadence non prise en charge.");
+        if(requested!=0 && requested!=30 && requested!=60 && requested!=120) fail(L"Unsupported frame rate.");
         init_apartment(apartment_type::multi_threaded);
         struct Uninit { ~Uninit(){uninit_apartment();} } uninit;
-        if(!valid(hwnd,pid)) fail(L"La fenêtre a été fermée.");
-        if(IsIconic(hwnd)) fail(L"Restaure la fenêtre avant d’enregistrer.");
-        stage=L"Audio de l’application";
+        if(!valid(hwnd,pid)) fail(L"The window was closed.");
+        if(IsIconic(hwnd)) fail(L"Restore the window before recording.");
+        stage=L"App audio";
         Audio audio(pid);
-        stage=L"Capture Windows";
+        stage=L"Windows capture";
         std::unique_ptr<Source> source;
         try { source=std::make_unique<Video>(hwnd); }
         catch(const hresult_error& e) {
@@ -470,13 +470,13 @@ extern "C" __declspec(dllexport) int __stdcall Record(HWND hwnd,DWORD pid,HANDLE
         auto deadline=GetTickCount64()+5000;
         while(!video.grab()) {
             if(WaitForSingleObject(stop,8)==WAIT_OBJECT_0) return 1;
-            if(GetTickCount64()>deadline||!valid(hwnd,pid)) fail(L"Aucune image reçue. Vérifie la fenêtre choisie.");
+            if(GetTickCount64()>deadline||!valid(hwnd,pid)) fail(L"No frames received. Check the selected window.");
         }
         int fps=requested?requested:detectRate(video,clock,stop,hwnd,pid);
         if(WaitForSingleObject(stop,0)==WAIT_OBJECT_0) return 1;
-        if(!valid(hwnd,pid)||IsIconic(hwnd)) fail(L"Restaure la fenêtre à enregistrer.");
+        if(!valid(hwnd,pid)||IsIconic(hwnd)) fail(L"Restore the window you want to record.");
         Avi avi{pipe,fps}; avi.header(video.width,video.height);
-        stage=L"Enregistrement";
+        stage=L"Recording";
         FramePump pump(video,fps,paused);
         audio.begin(paused);
         int frames=0,peak=0,segmentFrames=0;
@@ -519,11 +519,11 @@ extern "C" __declspec(dllexport) int __stdcall Record(HWND hwnd,DWORD pid,HANDLE
             if(WaitForSingleObject(stop,0)==WAIT_OBJECT_0) return 0;
             if(!valid(hwnd,pid)) return 2;
             if(IsIconic(hwnd)) return 3;
-            if(now100ns()-end>20000000) fail(L"Encodage trop lent. Réduis la taille de la fenêtre.");
+            if(now100ns()-end>20000000) fail(L"The encoder cannot keep up. Try a smaller window.");
         }
     } catch(hresult_error const& e) {
         swprintf_s(error,capacity,L"%s — %s (0x%08X)",stage,e.message().c_str(),unsigned(e.code().value));
-    } catch(...) { swprintf_s(error,capacity,L"%s — erreur inattendue.",stage); }
+    } catch(...) { swprintf_s(error,capacity,L"%s — unexpected error.",stage); }
     return -1;
 }
 
@@ -531,7 +531,7 @@ extern "C" __declspec(dllexport) bool __stdcall PickFolder(HWND parent,const wch
     com_ptr<IFileOpenDialog> dialog;
     if(FAILED(CoCreateInstance(CLSID_FileOpenDialog,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(dialog.put())))) return false;
     dialog->SetOptions(FOS_PICKFOLDERS|FOS_FORCEFILESYSTEM|FOS_PATHMUSTEXIST);
-    dialog->SetTitle(L"Enregistrer les vidéos dans…");
+    dialog->SetTitle(L"Save recordings to…");
     com_ptr<IShellItem> dir;
     if(SUCCEEDED(SHCreateItemFromParsingName(initial,nullptr,IID_PPV_ARGS(dir.put())))) dialog->SetFolder(dir.get());
     if(FAILED(dialog->Show(parent))) return false;

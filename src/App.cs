@@ -99,6 +99,14 @@ internal class App {
             GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
         windows=Find<ComboBox>("Windows"); action=Btn("Action"); saved=Btn("Saved");
         caption=Find<TextBlock>("Caption"); time=Find<TextBlock>("Time"); format=Find<TextBlock>("Format");
+        var assembly=Assembly.GetExecutingAssembly();
+        string version=assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
+        string copyright=assembly.GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright;
+        Find<TextBlock>("Credits").Text="v"+version+"   ·   "+copyright;
+        Btn("License").Click+=delegate {
+            using(var reader=new StreamReader(assembly.GetManifestResourceStream("LICENSE")))
+                MessageBox.Show(window,reader.ReadToEnd(),"CatchMyFlow™ v"+version,MessageBoxButton.OK);
+        };
         Find<Grid>("Header").MouseLeftButtonDown+=delegate(object sender,System.Windows.Input.MouseButtonEventArgs e) {
             if(e.LeftButton==System.Windows.Input.MouseButtonState.Pressed) window.DragMove();
         };
@@ -129,7 +137,7 @@ internal class App {
             try { Directory.CreateDirectory(folder); Process.Start("explorer.exe","\""+folder+"\""); }
             catch(Exception e){Error(e.Message);}
         };
-        saved.Click+=delegate { if(File.Exists(last)) Process.Start("explorer.exe","/select,\""+last+"\"");else Error("Ce fichier a été déplacé ou supprimé."); };
+        saved.Click+=delegate { if(File.Exists(last)) Process.Start("explorer.exe","/select,\""+last+"\"");else Error("This file has been moved or deleted."); };
         windows.SelectionChanged+=delegate { if(stopping==null) {action.IsEnabled=windows.SelectedIndex>=0;Preview();} };
         Btn("Pause").Click+=delegate { TogglePause(); };
         action.Click+=delegate { if(stopping==null) Start(); else Stop(); };
@@ -143,13 +151,13 @@ internal class App {
         windows.ItemsSource=entries;
         windows.SelectedItem=old==null?null:entries.Find(x=>x.Handle==old.Handle&&x.Pid==old.Pid);
         action.IsEnabled=windows.SelectedIndex>=0;
-        windows.ToolTip=entries.Count==0?"Ouvre une application, puis actualise la liste.":null;
+        windows.ToolTip=entries.Count==0?"Open an app, then refresh the list.":null;
     }
     void SetFolder() {
         string show=folder;
         if(show.Length>42) show=show.Substring(0,12)+"…"+show.Substring(show.Length-28);
         Find<TextBlock>("Directory").Text=show;
-        Btn("Folder").ToolTip="Ouvrir "+folder;
+        Btn("Folder").ToolTip="Open "+folder;
     }
     void Error(string msg) {MessageBox.Show(window,msg,"CatchMyFlow",MessageBoxButton.OK,MessageBoxImage.Warning);}
     void Level(int peak) {
@@ -169,13 +177,13 @@ internal class App {
         var src=windows.SelectedItem as SourceWindow;
         Bounds b;
         format.Text=src!=null && GetClientRect(src.Handle,out b) && b.Right>0 && b.Bottom>0
-            ?b.Right+" × "+b.Bottom+"   ·   MKV":"Résolution native   ·   MKV";
+            ?b.Right+" × "+b.Bottom+"   ·   MKV":"Native resolution   ·   MKV";
     }
     void RenderPause(bool waiting) {
         var button=Btn("Pause");
         var tint=waiting?Brush("#FFD27B"):Brush("#F6F7F9");
         var text=Find<TextBlock>("PauseText");
-        text.Text=waiting?"REPRENDRE":"PAUSE";
+        text.Text=waiting?"RESUME":"PAUSE";
         text.Foreground=tint;
         AutomationProperties.SetName(button,text.Text);
         var symbol=Find<System.Windows.Shapes.Path>("PauseIcon");
@@ -183,8 +191,8 @@ internal class App {
         symbol.Fill=tint;
         Find<Ellipse>("Light").Fill=waiting?tint:accent;
         format.Foreground=waiting?tint:Brush("#B2B8C6");
-        format.Text=waiting?"En pause":details;
-        window.Title=waiting?"En pause  ·  CatchMyFlow":"CatchMyFlow";
+        format.Text=waiting?"Paused":details;
+        window.Title=waiting?"Paused  ·  CatchMyFlow":"CatchMyFlow";
         if(waiting) Level(0);
     }
     void TogglePause() {
@@ -199,7 +207,7 @@ internal class App {
         Btn("Pause").IsEnabled=false;
         if(!running && shortcut) {UnregisterHotKey(hwnd,PauseId);shortcut=false;}
         Find<TextBlock>("Shortcut").Visibility=Visibility.Collapsed;
-        details=Rate()==0?"Mesure de la cadence…":"Démarrage…";
+        details=Rate()==0?"Measuring frame rate…":"Starting…";
         RenderPause(false);
         windows.IsEnabled=Btn("Refresh").IsEnabled=Btn("Browse").IsEnabled=!running;
         action.IsEnabled=true;
@@ -207,13 +215,13 @@ internal class App {
         AutomationProperties.SetName(action,caption.Text);
         Find<Border>("Symbol").CornerRadius=new CornerRadius(running?3:9);
         Find<Ellipse>("Light").Fill=running?accent:Brush("#828A9C");
-        Find<TextBlock>("Sound").Text="Son de l’application";
+        Find<TextBlock>("Sound").Text="App audio";
         if(!running) Preview();
         if(running) {saved.Visibility=Visibility.Collapsed;time.Text="00:00:00";}
         else Level(0);
     }
     void Stop() {
-        stopping.Set(); action.IsEnabled=Btn("Pause").IsEnabled=false; caption.Text="Finalisation…";
+        stopping.Set(); action.IsEnabled=Btn("Pause").IsEnabled=false; caption.Text="Saving…";
     }
     async void Start() {
         var source=windows.SelectedItem as SourceWindow;
@@ -235,8 +243,8 @@ internal class App {
                             if(shortcut) Find<TextBlock>("Shortcut").Visibility=Visibility.Visible;
                         }
                         time.Text=TimeSpan.FromSeconds(frames/fps).ToString(@"hh\:mm\:ss");
-                        details=w+" × "+h+"   ·   "+(changes<0?"":changes+" distinctes   ·   ")+"MKV "+fps+" i/s";
-                        format.ToolTip="Images visuellement différentes sur la dernière seconde, puis cadence du fichier. Une scène fixe peut afficher zéro.";
+                        details=w+" × "+h+"   ·   "+(changes<0?"":changes+" distinct   ·   ")+"MKV "+fps+" fps";
+                        format.ToolTip="Distinct frames in the last second and the recording frame rate. A static scene can show zero distinct frames.";
                         format.Text=details;
                         Level(peak);
                     }));
@@ -244,7 +252,7 @@ internal class App {
             });
             if(code!=1) {
                 last=output;
-                saved.Content=(code==2?"Fenêtre fermée":code==3?"Fenêtre réduite":"Vidéo enregistrée")+"   ·   Afficher le fichier  ↗";
+                saved.Content=(code==2?"Window closed":code==3?"Window minimised":"Recording saved")+"   ·   Show file  ↗";
                 saved.ToolTip=output;
                 saved.Visibility=Visibility.Visible;
             }

@@ -75,7 +75,7 @@
        </ControlTemplate.Triggers>
       </ControlTemplate></ToggleButton.Template>
      </ToggleButton>
-     <TextBlock x:Name="Hint" Text="Choisir une fenêtre…" Margin="14,0" IsHitTestVisible="False" VerticalAlignment="Center" Foreground="#B4B9C6" Visibility="Collapsed"/>
+     <TextBlock x:Name="Hint" Text="Choose a window…" Margin="14,0" IsHitTestVisible="False" VerticalAlignment="Center" Foreground="#B4B9C6" Visibility="Collapsed"/>
      <ContentPresenter Margin="14,0,40,0" IsHitTestVisible="False" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
      <Popup Name="PART_Popup" Placement="Bottom" VerticalOffset="5" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
       <Border Width="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="310" Padding="5" Background="#20232A" BorderBrush="#414551" BorderThickness="1" CornerRadius="9">
@@ -96,42 +96,42 @@
      <Path Stroke="#1A1316" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
        Data="M1,10 L5,10 8,3 12,17 15,10 19,10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Border>
-    <TextBlock FontFamily="Segoe UI Semibold" FontSize="21" VerticalAlignment="Center" Margin="11,0,0,2">CatchMyFlow</TextBlock>
+    <TextBlock FontFamily="Segoe UI Semibold" FontSize="21" VerticalAlignment="Center" Margin="11,0,0,2">CatchMyFlow™</TextBlock>
    </StackPanel>
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,17,0">
-    <Button Name="Minimize" Style="{StaticResource Chrome}" ToolTip="Réduire" AutomationProperties.Name="Réduire"><Path Stroke="#C5C9D2" StrokeThickness="1.4" Data="M0,5 H12"/></Button>
-    <Button Name="Exit" Style="{StaticResource Chrome}" ToolTip="Fermer" AutomationProperties.Name="Fermer"><Path Stroke="#C5C9D2" StrokeThickness="1.5" Data="M0,0 L11,11 M11,0 L0,11"/></Button>
+    <Button Name="Minimize" Style="{StaticResource Chrome}" ToolTip="Minimise" AutomationProperties.Name="Minimise"><Path Stroke="#C5C9D2" StrokeThickness="1.4" Data="M0,5 H12"/></Button>
+    <Button Name="Exit" Style="{StaticResource Chrome}" ToolTip="Close" AutomationProperties.Name="Close"><Path Stroke="#C5C9D2" StrokeThickness="1.5" Data="M0,0 L11,11 M11,0 L0,11"/></Button>
    </StackPanel>
   </Grid>
   <Border Height="1" Background="#292C34"/>
-  <StackPanel Margin="28,23,28,23">
-   <TextBlock Style="{StaticResource Label}">Fenêtre à capturer</TextBlock>
+  <StackPanel Margin="28,23,28,10">
+   <TextBlock Style="{StaticResource Label}">Window to record</TextBlock>
    <DockPanel>
-    <Button Name="Refresh" DockPanel.Dock="Right" Width="44" Margin="9,0,0,0" Padding="0" ToolTip="Actualiser la liste" AutomationProperties.Name="Actualiser la liste">
+    <Button Name="Refresh" DockPanel.Dock="Right" Width="44" Margin="9,0,0,0" Padding="0" ToolTip="Refresh window list" AutomationProperties.Name="Refresh window list">
      <Path Data="M16,8 A7,7 0 1 0 15.5,13 M11,8 H16 V3" Stroke="#E4E6EB" StrokeLineJoin="Round" StrokeThickness="1.6"/>
     </Button>
-    <ComboBox Name="Windows" Height="44" AutomationProperties.Name="Fenêtre à capturer" TextSearch.TextPath="Title"/>
+    <ComboBox Name="Windows" Height="44" AutomationProperties.Name="Window to record" TextSearch.TextPath="Title"/>
    </DockPanel>
    <DockPanel Margin="2,12,1,17">
     <Path Data="M1,6 H4 L9,2 V16 L4,12 H1 Z M12,6 Q15,9 12,12 M15,3 Q21,9 15,15" Stroke="#A7ADBB" StrokeThickness="1.45" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
     <StackPanel Name="Level" Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center"/>
-    <TextBlock Name="Sound" Text="Son de l’application" Foreground="#AEB5C2" FontSize="13" ToolTip="Le micro est coupé. Plusieurs onglets du même navigateur peuvent être audibles."/>
+    <TextBlock Name="Sound" Text="App audio" Foreground="#AEB5C2" FontSize="13" ToolTip="The microphone is excluded. Other tabs in the same browser may be audible."/>
    </DockPanel>
    <DockPanel Margin="0,0,0,20">
     <Border Background="#20232A" CornerRadius="9" DockPanel.Dock="Right" Padding="1">
      <UniformGrid Name="Rates" Rows="1">
-      <RadioButton Name="Auto" Content="Auto" IsChecked="True" ToolTip="Estimation sur la première seconde. En cas de doute, 60 i/s."/>
+      <RadioButton Name="Auto" Content="Auto" IsChecked="True" ToolTip="Estimates the frame rate in the first second. Defaults to 60 fps if uncertain."/>
       <RadioButton Name="Rate30" Content="30"/>
-      <RadioButton Name="Rate60" Content="60" ToolTip="Conseillé pour une partie à 60 images par seconde."/>
-      <RadioButton Name="Rate120" Content="120" ToolTip="Nécessite une source rapide et un encodeur suffisamment puissant."/>
+      <RadioButton Name="Rate60" Content="60" ToolTip="Recommended for games running at 60 fps."/>
+      <RadioButton Name="Rate120" Content="120" ToolTip="Requires a source and an encoder that can sustain 120 fps."/>
      </UniformGrid>
     </Border>
-    <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0">Images par seconde</TextBlock>
+    <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0">Frames per second</TextBlock>
    </DockPanel>
-   <TextBlock Style="{StaticResource Label}">Enregistrer dans</TextBlock>
+   <TextBlock Style="{StaticResource Label}">Save to</TextBlock>
    <DockPanel>
-    <Button Name="Browse" DockPanel.Dock="Right" Content="Parcourir…" Margin="9,0,0,0" FontFamily="Segoe UI Semibold"/>
-    <Button Name="Folder" Background="#20232A" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Ouvrir le dossier">
+    <Button Name="Browse" DockPanel.Dock="Right" Content="Browse…" Margin="9,0,0,0" FontFamily="Segoe UI Semibold"/>
+    <Button Name="Folder" Background="#20232A" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Open output folder">
      <DockPanel>
       <Path Stroke="#BEC4D1" StrokeThickness="1.5" StrokeLineJoin="Round" Data="M1,3 H7 L10,6 H19 V17 H1 Z M1,8 H19" VerticalAlignment="Center" Margin="0,0,11,0"/>
       <TextBlock Name="Directory" Foreground="#DADEE7" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="13"/>
@@ -143,7 +143,7 @@
      <Ellipse Name="Light" Fill="#828A9C" Width="8" Height="8" Margin="1,1,9,0"/>
      <TextBlock Name="Time" Text="00:00:00" FontFamily="Consolas" FontSize="21" VerticalAlignment="Center"/>
     </StackPanel>
-    <TextBlock Name="Format" Text="Résolution native   ·   MKV" FontSize="13" Foreground="#B2B8C6" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+    <TextBlock Name="Format" Text="Native resolution   ·   MKV" FontSize="13" Foreground="#B2B8C6" VerticalAlignment="Center" HorizontalAlignment="Right"/>
    </Grid>
    <DockPanel>
    <Button Name="Pause" Visibility="Collapsed" Height="55" Margin="0,0,10,0" Width="232">
@@ -159,8 +159,13 @@
     </StackPanel>
    </Button>
    </DockPanel>
-   <TextBlock Name="Shortcut" Visibility="Collapsed" Margin="0,10,0,0" FontSize="12" Foreground="#B2B8C6" HorizontalAlignment="Center" Text="Ctrl + Alt + P   ·   Pause et reprise en jeu"/>
-   <Button Name="Saved" Visibility="Collapsed" Margin="0,13,0,0" Height="36" Background="#1E302B" BorderBrush="#28453D" Foreground="#8AE3BB" FontSize="13" ToolTip="Afficher le fichier dans l’Explorateur"/>
+   <TextBlock Name="Shortcut" Visibility="Collapsed" Margin="0,10,0,0" FontSize="12" Foreground="#B2B8C6" HorizontalAlignment="Center" Text="Ctrl + Alt + P   ·   Pause or resume in game"/>
+   <Button Name="Saved" Visibility="Collapsed" Margin="0,13,0,0" Height="36" Background="#1E302B" BorderBrush="#28453D" Foreground="#8AE3BB" FontSize="13" ToolTip="Show file in File Explorer"/>
+   <Grid Margin="0,10,0,0" TextElement.FontSize="12" TextElement.Foreground="#AEB5C2">
+    <TextBlock Name="Credits" VerticalAlignment="Center"/>
+    <Button Name="License" HorizontalAlignment="Right" Content="MIT License" Height="28" Padding="6,0"
+            Background="Transparent" BorderBrush="Transparent" Foreground="#C1C6D1" ToolTip="Read the MIT License"/>
+   </Grid>
   </StackPanel>
  </StackPanel>
 </Window>

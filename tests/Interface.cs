@@ -27,10 +27,16 @@ class InterfaceTest {
         try {
             await Task.Delay(1500);
             var app=new App();
-            var folder=Path.GetFullPath("build\\Sortie vidéo");
+            var folder=Path.GetFullPath("build\\Video output");
             typeof(App).GetField("folder",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(app,folder);
             typeof(App).GetMethod("SetFolder",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(app,null);
             win=app.window;win.WindowStartupLocation=WindowStartupLocation.Manual; win.Top=115;win.Left=140;
+            // Keep the local account name out of shared screenshots.
+            ((TextBlock)win.FindName("Directory")).Text=@"C:\Videos\CatchMyFlow";
+            if(((TextBlock)win.FindName("Credits")).Text!="v1.0.0   ·   © 2026 kreksaw")
+                throw new Exception("Unexpected version or copyright");
+            using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LICENSE")))
+                if(reader.ReadToEnd()!=File.ReadAllText("LICENSE")) throw new Exception("Embedded licence differs from LICENSE");
             win.Show();
             ComboBox combo=(ComboBox)win.FindName("Windows");
             Click("Refresh");
@@ -46,6 +52,8 @@ class InterfaceTest {
             Console.WriteLine("Capture "+((TextBlock)win.FindName("Format")).Text);
             await Task.Delay(1700);Snap("recording");
             Click("Pause");Snap("paused");
+            if(((TextBlock)win.FindName("PauseText")).Text!="RESUME" || ((TextBlock)win.FindName("Format")).Text!="Paused")
+                throw new Exception("Unexpected pause labels");
             var frozen=((TextBlock)win.FindName("Time")).Text;
             await Task.Delay(2400);
             if(frozen!=((TextBlock)win.FindName("Time")).Text) throw new Exception("Timer advanced while paused");
@@ -61,6 +69,8 @@ class InterfaceTest {
             for(int i=0;i<60&&!((Button)win.FindName("Action")).IsEnabled;i++) await Task.Delay(125);
             Snap("saved");
             if(((Button)win.FindName("Saved")).Visibility!=Visibility.Visible) throw new Exception("No file");
+            if(!((Button)win.FindName("Saved")).Content.ToString().Contains("Show file"))
+                throw new Exception("Missing file link");
             Console.WriteLine("Recorded: "+((Button)win.FindName("Saved")).Content);
             exit=0;
         } catch(Exception e) {Console.WriteLine(e);}
