@@ -1,0 +1,9 @@
+/bin/
+/build/
+/.vs/
+*.user
+*.suo
+*.mkv
+/CatchMyFlow.zip
+Thumbs.db
+Desktop.ini
