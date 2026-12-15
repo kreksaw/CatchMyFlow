@@ -88,17 +88,69 @@ internal class App {
     IntPtr hwnd;
     string details;
     const int PauseId=77;
-    readonly SolidColorBrush accent=Brush("#FF625C"),dim=Brush("#3A404C"),green=Brush("#68D5AA");
+    readonly SolidColorBrush accent=Brush("#FF625C");
+    SolidColorBrush dim,green;
+    bool lightTheme;
+    int lastPeak;
+    readonly string themeFile;
+    internal readonly LivePreview preview;
     static SolidColorBrush Brush(string hex){return (SolidColorBrush)new BrushConverter().ConvertFromString(hex);}
     T Find<T>(string name) where T:class {return (T)window.FindName(name);}
     Button Btn(string name){return Find<Button>(name);}
-    internal App() {
+    void ApplyTheme(bool light) {
+        lightTheme=light;
+        var resources=window.Resources;
+        resources["Surface"]=Brush(light?"#F5F6F9":"#131519");
+        resources["Ink"]=Brush(light?"#1B202B":"#F6F7F9");
+        resources["Secondary"]=Brush(light?"#424B5B":"#C1C6D1");
+        resources["Muted"]=Brush(light?"#546072":"#B2B8C6");
+        resources["Field"]=Brush(light?"#FFFFFF":"#20232A");
+        resources["ButtonFill"]=Brush(light?"#FFFFFF":"#23262E");
+        resources["Line"]=Brush(light?"#CCD2DC":"#393D48");
+        resources["Hover"]=Brush(light?"#E8ECF3":"#303540");
+        resources["Over"]=Brush(light?"#10002A55":"#14FFFFFF");
+        resources["Pressed"]=Brush("#24000000");
+        resources["Selected"]=Brush(light?"#303848":"#414754");
+        resources["SelectedInk"]=Brush("#FFFFFF");
+        resources["Choice"]=Brush(light?"#FFE2DE":"#393137");
+        resources["SavedFill"]=Brush(light?"#DFF6ED":"#1E302B");
+        resources["SavedLine"]=Brush(light?"#AADCC8":"#28453D");
+        resources["SavedText"]=Brush(light?"#126048":"#8AE3BB");
+        resources["Monitor"]=Brush(light?"#E6EAF1":"#090B0E");
+        dim=Brush(light?"#CCD2DC":"#3A404C");
+        green=Brush(light?"#11805F":"#68D5AA");
+        Level(lastPeak);
+        string target=light?"Dark":"Light";
+        Find<TextBlock>("ThemeText").Text=target;
+        Find<System.Windows.Shapes.Path>("ThemeIcon").Data=Geometry.Parse(light
+            ?"M7,1 A7,7 0 1 0 15,10 A6.5,6.5 0 0 1 7,1 Z"
+            :"M12,8 A4,4 0 1 1 4,8 A4,4 0 1 1 12,8 M8,0 V2 M8,14 V16 M0,8 H2 M14,8 H16 M2.3,2.3 L3.8,3.8 M12.2,12.2 L13.7,13.7 M2.3,13.7 L3.8,12.2 M12.2,3.8 L13.7,2.3");
+        string hint="Switch to the "+target.ToLowerInvariant()+" theme";
+        Btn("Theme").ToolTip=hint;
+        AutomationProperties.SetName(Btn("Theme"),hint);
+        if(stopping!=null) RenderPause(paused.WaitOne(0));
+        else format.Foreground=(Brush)resources["Muted"];
+    }
+    internal App(string settingsDirectory=null) {
+        themeFile=Path.Combine(settingsDirectory??Path.GetDirectoryName(config),"theme.txt");
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
             window=(Window)XamlReader.Load(stream);
         WindowChrome.SetWindowChrome(window,new WindowChrome {CaptionHeight=0,ResizeBorderThickness=new Thickness(0),
             GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
         windows=Find<ComboBox>("Windows"); action=Btn("Action"); saved=Btn("Saved");
         caption=Find<TextBlock>("Caption"); time=Find<TextBlock>("Time"); format=Find<TextBlock>("Format");
+        preview=new LivePreview(window,windows);
+        bool light=false;
+        try {light=File.Exists(themeFile) && File.ReadAllText(themeFile)=="Light";} catch(IOException) {} catch(UnauthorizedAccessException) {}
+        ApplyTheme(light);
+        Btn("Theme").Click+=delegate {
+            ApplyTheme(!lightTheme);
+            try {
+                Directory.CreateDirectory(Path.GetDirectoryName(themeFile));
+                File.WriteAllText(themeFile,lightTheme?"Light":"Dark");
+            } catch(IOException) {Btn("Theme").ToolTip="Could not save your theme preference.";}
+              catch(UnauthorizedAccessException) {Btn("Theme").ToolTip="Could not save your theme preference.";}
+        };
         var assembly=Assembly.GetExecutingAssembly();
         string version=assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
         string copyright=assembly.GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright;
@@ -161,6 +213,7 @@ internal class App {
     }
     void Error(string msg) {MessageBox.Show(window,msg,"CatchMyFlow",MessageBoxButton.OK,MessageBoxImage.Warning);}
     void Level(int peak) {
+        lastPeak=peak;
         int lit=peak<=1?0:Math.Max(1,16+(int)(5*Math.Log10(peak/32768.0)));
         int i=0;
         foreach(Rectangle r in Find<StackPanel>("Level").Children) {r.Fill=i<lit?(i>13?accent:green):dim;++i;}
@@ -181,7 +234,7 @@ internal class App {
     }
     void RenderPause(bool waiting) {
         var button=Btn("Pause");
-        var tint=waiting?Brush("#FFD27B"):Brush("#F6F7F9");
+        var tint=waiting?Brush(lightTheme?"#915000":"#FFD27B"):(SolidColorBrush)window.Resources["Ink"];
         var text=Find<TextBlock>("PauseText");
         text.Text=waiting?"RESUME":"PAUSE";
         text.Foreground=tint;
@@ -190,7 +243,7 @@ internal class App {
         symbol.Data=Geometry.Parse(waiting?"M0,0 L14,8 0,16 Z":"M0,0 H5 V15 H0 Z M9,0 H14 V15 H9 Z");
         symbol.Fill=tint;
         Find<Ellipse>("Light").Fill=waiting?tint:accent;
-        format.Foreground=waiting?tint:Brush("#B2B8C6");
+        format.Foreground=waiting?tint:(SolidColorBrush)window.Resources["Muted"];
         format.Text=waiting?"Paused":details;
         window.Title=waiting?"Paused  ·  CatchMyFlow":"CatchMyFlow";
         if(waiting) Level(0);

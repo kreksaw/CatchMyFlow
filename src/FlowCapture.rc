@@ -2,8 +2,8 @@
 #include <winver.h>
 
 1 VERSIONINFO
- FILEVERSION 1,0,0,0
- PRODUCTVERSION 1,0,0,0
+ FILEVERSION 1,1,0,0
+ PRODUCTVERSION 1,1,0,0
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_DLL
 BEGIN
@@ -13,13 +13,13 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "kreksaw"
             VALUE "FileDescription", "CatchMyFlow window and audio capture"
-            VALUE "FileVersion", "1.0.0.0"
+            VALUE "FileVersion", "1.1.0.0"
             VALUE "InternalName", "FlowCapture"
             VALUE "LegalCopyright", "© 2026 kreksaw"
             VALUE "LegalTrademarks", "CatchMyFlow™"
             VALUE "OriginalFilename", "FlowCapture.dll"
             VALUE "ProductName", "CatchMyFlow"
-            VALUE "ProductVersion", "1.0.0"
+            VALUE "ProductVersion", "1.1.0"
         END
     END
     BLOCK "VarFileInfo"

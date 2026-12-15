@@ -2,21 +2,31 @@
 
 **Record a single window and its audio on Windows 11.** Pause during a loading screen, resume when the game starts and save the whole session as one MKV. Your microphone stays out of the recording.
 
-**v1.0.0** · Windows 11 x64 · [MIT License](LICENSE) · By [kreksaw](https://github.com/kreksaw)
+**v1.1.0** · Windows 11 x64 · [MIT License](LICENSE) · By [kreksaw](https://github.com/kreksaw)
 
-![CatchMyFlow recording a test window with an audio meter, frame rate selector and pause and stop controls](docs/recording.png)
+| Light · Preview a window | Dark · Record a session |
+| :---: | :---: |
+| ![Light theme with a live test pattern before recording](docs/light.png) | ![Dark theme during recording with the same test pattern](docs/recording.png) |
 
 ## Get started
 
 1. **Get the app.** If you have the portable ZIP, extract it and keep `CatchMyFlow.exe`, `FlowCapture.dll` and `LICENSE` together. If you downloaded the source from GitHub, [build it first](#build-from-source).
 2. **Install [FFmpeg](https://ffmpeg.org/download.html).** Choose a Windows build with AAC and `libx264` support. Place `ffmpeg.exe` next to `CatchMyFlow.exe` or add its folder to your `PATH`. FFmpeg is a separate download.
-3. **Choose a window.** Open the game or app, launch `CatchMyFlow.exe` and select the window to record. Use the circular arrow to refresh the list.
+3. **Choose a window.** Open the game or app, launch `CatchMyFlow.exe` and select a window. Check the live preview below the list before recording. Use the circular arrow to refresh the list.
 4. **Choose where to save.** Click **Browse…** or keep the default `CatchMyFlow` folder under Videos. Click the folder path to open it in File Explorer.
 5. **Choose a frame rate.** Leave **Auto** on if you are unsure. For a game running at 60 fps, select **60** before recording.
 6. Click **RECORD**. The timer shows recorded time and the meter shows the app’s audio level. Click **PAUSE** and **RESUME** as often as you like.
 7. Click **STOP**, even while paused. Choose **Show file** to locate the finished MKV.
 
 When **Ctrl + Alt + P** appears, you can pause and resume from inside the game. CatchMyFlow reserves the shortcut only while recording and only if it is available.
+
+## Live preview and themes
+
+The preview shows the selected window’s client area and preserves its aspect ratio. Windows draws it directly using a Desktop Window Manager thumbnail. Previewing a window starts no encoder and creates no recording. The preview stays live when you pause, so you can see when to resume.
+
+Click **Hide preview** for a compact window. This also releases the thumbnail. Click **Show preview** to bring it back. Minimising CatchMyFlow suspends the preview while recording continues. Some games and protected windows can show a blank or frozen thumbnail. A preview is not a playback of the encoded file.
+
+The button at the bottom centre shows the theme you can switch to. Click **Light** or **Dark** at any time, even while recording. The default is dark. CatchMyFlow saves your choice in `%LOCALAPPDATA%\CatchMyFlow\theme.txt`.
 
 ## What gets recorded
 
@@ -55,6 +65,14 @@ The build copies the licence into `bin` and embeds it in the executable. Click *
 Close the app and run `tests\run.cmd` from the project root after building. The tests use an interactive Windows desktop and expect `ffmpeg.exe`, `ffplay.exe` and `ffprobe.exe` in `%ProgramFiles(x86)%\ffmpeg\bin`.
 
 The suite records a synthetic window with a quiet test tone, checks pause and resume, inspects the audio and video streams, tests a silent source and checks automatic frame rate selection at 30 and 60 fps. Test clips and screenshots stay in `build`.
+
+To check the live image and compare CPU time with the preview shown and hidden, run the following in Command Prompt. The CPU samples cover the test app process only. They exclude FFmpeg, the desktop compositor and GPU load.
+
+```bat
+set CMF_TEST_PREVIEW=1
+set CMF_MEASURE_PREVIEW=1
+tests\run.cmd ui
+```
 
 ## Licence and trademarks
 
