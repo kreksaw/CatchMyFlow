@@ -6,7 +6,7 @@
 
 | Light · Preview a window | Dark · Record a session |
 | :---: | :---: |
-| ![Light theme with a live test pattern before recording](docs/light.png) | ![Dark theme during recording with the same test pattern](docs/recording.png) |
+| ![Light theme previewing a knight beside a fire in a snowy courtyard](docs/light.png) | ![Dark theme recording the game window with Pause and Stop controls](docs/recording.png) |
 
 ## Get started
 
@@ -79,6 +79,8 @@ tests\run.cmd ui
 Copyright © 2026 kreksaw. CatchMyFlow is open-source software under the [MIT License](LICENSE).
 
 You may use, modify, distribute and sell the software, including as part of a closed-source product. Keep the copyright and permission notices in all copies or substantial portions of the software. The software comes without warranty.
+
+The game artwork shown inside the preview windows is included for illustration only and is excluded from the MIT License. All rights to that artwork remain with the respective rights holders.
 
 CatchMyFlow™ is a trademark of kreksaw. The MIT License covers the software and documentation. It does not grant trademark rights or imply endorsement of third-party builds. Other trademarks belong to their respective owners.
 
